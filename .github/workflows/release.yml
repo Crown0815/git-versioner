@@ -317,6 +317,7 @@ jobs:
         if: github.event.inputs.as-draft != 'true' && needs.determine-version.outputs.pre-release-label == ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           SEMVER: ${{ needs.determine-version.outputs.sem-ver }}
         run: |
           major="v${SEMVER%%.*}"
