@@ -53,6 +53,26 @@ function normalizeActionRef(ref) {
   return ref.replace(/^refs\/tags\//, '').replace(/^refs\/heads\//, '');
 }
 
+async function githubJson(url) {
+  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
+  const headers = { 'User-Agent': 'git-versioner-action', Accept: 'application/vnd.github+json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(url, { headers });
+  if (!res.ok) throw new Error(`GitHub API request failed: HTTP ${res.status}`);
+  return res.json();
+}
+
+async function resolveReleaseTag(ownerRepo, actionRef) {
+  if (!actionRef) return actionRef;
+  const api = `https://api.github.com/repos/${ownerRepo}`;
+  const { sha } = await githubJson(`${api}/commits/${encodeURIComponent(actionRef)}`);
+  const tags = await githubJson(`${api}/tags?per_page=100`);
+  const onCommit = tags.filter((tag) => tag.commit.sha === sha);
+  const tag = onCommit.find((t) => /^v\d+\.\d+\.\d+$/.test(t.name)) || onCommit[0];
+  if (!tag) throw new Error(`No release tag found on ${ownerRepo}@${actionRef}`);
+  return tag.name;
+}
+
 function releaseDownloadUrl(ownerRepo, tag, assetName) {
   const [owner, repo] = ownerRepo.split('/');
   if (!owner || !repo) {
@@ -176,12 +196,13 @@ async function main() {
   const assetName = `${CLI_NAME}-${target}${executableSuffix}`;
   const ownerRepo = process.env.GITHUB_ACTION_REPOSITORY || process.env.GITHUB_REPOSITORY || 'Crown0815/git-versioner';
   const actionRef = normalizeActionRef(process.env.GITHUB_ACTION_REF || '');
-  const url = releaseDownloadUrl(ownerRepo, actionRef, assetName);
+  const tag = await resolveReleaseTag(ownerRepo, actionRef);
+  const url = releaseDownloadUrl(ownerRepo, tag, assetName);
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), `${CLI_NAME}-`));
   const binary = path.join(tempDir, `${CLI_NAME}${executableSuffix}`);
 
-  if (actionRef) {
-    info(`Downloading ${assetName} from ${ownerRepo}@${actionRef}`);
+  if (tag) {
+    info(`Downloading ${assetName} from ${ownerRepo}@${tag}`);
   } else {
     info(`Downloading ${assetName} from the latest ${ownerRepo} release`);
   }

@@ -111,7 +111,7 @@ cargo install git-versioner
 Git Versioner can be used directly as a GitHub Action. 
 It will automatically export the calculated version components to `GITHUB_OUTPUT`.
 Outputs are available with a `GitVersion_` prefix (e.g., `GitVersion_SemVer`) and also in `PascalCase` without prefix (e.g., `SemVer`).
-The snippets pin the Action to `@v1`, a moving tag for the latest stable release.
+The snippets pin the Action to `@v1`, a moving branch for the latest stable v1.x release.
 
 ```yaml
 - name: Determine Version
