@@ -313,13 +313,12 @@ jobs:
             ${{ needs.determine-changelog.outputs.changelog }}
           fail_on_unmatched_files: true
 
-      - name: Create or update v<MAJOR> release
+      - name: Update v<MAJOR> branch
         if: github.event.inputs.as-draft != 'true' && needs.determine-version.outputs.pre-release-label == ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
           SEMVER: ${{ needs.determine-version.outputs.sem-ver }}
         run: |
           major="v${SEMVER%%.*}"
-          gh release delete "$major" --cleanup-tag --yes || true
-          gh release create "$major" release-artifacts/* --title "$major" --notes "v${SEMVER}" --latest=false
+          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/heads/${major}" -f sha="${GITHUB_SHA}" -F force=true \
+            || gh api -X POST "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/heads/${major}" -f sha="${GITHUB_SHA}"

@@ -53,6 +53,74 @@ function normalizeActionRef(ref) {
   return ref.replace(/^refs\/tags\//, '').replace(/^refs\/heads\//, '');
 }
 
+function requestText(url, accept, redirectCount = 0) {
+  if (redirectCount > 10) {
+    return Promise.reject(new Error('Too many redirects'));
+  }
+
+  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
+  const headers = {
+    'User-Agent': 'git-versioner-action',
+    Accept: accept,
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  return new Promise((resolve, reject) => {
+    const request = https.get(url, { headers }, (response) => {
+      const status = response.statusCode || 0;
+
+      if ([301, 302, 303, 307, 308].includes(status)) {
+        response.resume();
+        const location = response.headers.location;
+        if (!location) {
+          reject(new Error(`Redirect did not include a Location header (${status})`));
+          return;
+        }
+        requestText(new URL(location, url).toString(), accept, redirectCount + 1).then(resolve, reject);
+        return;
+      }
+
+      const chunks = [];
+      response.on('data', (chunk) => chunks.push(chunk));
+      response.on('end', () => {
+        const body = Buffer.concat(chunks).toString('utf8');
+        if (status < 200 || status >= 300) {
+          reject(new Error(`GitHub API request failed: HTTP ${status}`));
+          return;
+        }
+        resolve(body);
+      });
+      response.on('error', reject);
+    });
+
+    request.on('error', reject);
+  });
+}
+
+async function resolveReleaseTag(ownerRepo, actionRef) {
+  if (!/^v\d+$/.test(actionRef)) {
+    return actionRef;
+  }
+
+  const [owner, repo] = ownerRepo.split('/');
+  if (!owner || !repo) {
+    throw new Error(`Invalid GitHub repository name: ${ownerRepo}`);
+  }
+
+  const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/releases?per_page=100`;
+  const releases = JSON.parse(await requestText(url, 'application/vnd.github+json'));
+  const prefix = `${actionRef}.`;
+  const release = Array.isArray(releases)
+    && releases.find((item) => !item.draft && !item.prerelease && typeof item.tag_name === 'string' && item.tag_name.startsWith(prefix));
+  if (!release) {
+    throw new Error(`No stable ${actionRef}.x release found in ${ownerRepo}`);
+  }
+
+  return release.tag_name;
+}
+
 function releaseDownloadUrl(ownerRepo, tag, assetName) {
   const [owner, repo] = ownerRepo.split('/');
   if (!owner || !repo) {
@@ -176,12 +244,15 @@ async function main() {
   const assetName = `${CLI_NAME}-${target}${executableSuffix}`;
   const ownerRepo = process.env.GITHUB_ACTION_REPOSITORY || process.env.GITHUB_REPOSITORY || 'Crown0815/git-versioner';
   const actionRef = normalizeActionRef(process.env.GITHUB_ACTION_REF || '');
-  const url = releaseDownloadUrl(ownerRepo, actionRef, assetName);
+  const tag = await resolveReleaseTag(ownerRepo, actionRef);
+  const url = releaseDownloadUrl(ownerRepo, tag, assetName);
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), `${CLI_NAME}-`));
   const binary = path.join(tempDir, `${CLI_NAME}${executableSuffix}`);
 
-  if (actionRef) {
-    info(`Downloading ${assetName} from ${ownerRepo}@${actionRef}`);
+  if (tag && tag !== actionRef) {
+    info(`Downloading ${assetName} from ${ownerRepo}@${tag} (${actionRef})`);
+  } else if (tag) {
+    info(`Downloading ${assetName} from ${ownerRepo}@${tag}`);
   } else {
     info(`Downloading ${assetName} from the latest ${ownerRepo} release`);
   }
