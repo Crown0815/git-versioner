@@ -186,7 +186,7 @@ mod without_commit_message_incrementing {
     #[rstest]
     fn test_cal_ver_minor_is_available_for_assembly_informational_format(mut repo: TestRepo) {
         repo.config.assembly_informational_format =
-            "{CommitYear}.{CalVerMinor}.{Patch}{PreReleaseTagWithDash}".to_string();
+            "{CommitYear}.{CalVerMinor}.{Patch}{PreReleaseLabelWithDash}".to_string();
 
         repo.commit_at("1.0.0-pre.1", "2024-01-10T12:00:00Z");
 
@@ -196,7 +196,7 @@ mod without_commit_message_incrementing {
     #[rstest]
     fn test_cal_ver_date_parts_are_available_for_assembly_informational_format(mut repo: TestRepo) {
         repo.config.assembly_informational_format =
-            "{CalVerYear}.{CalVerMonth}.{CalVerDay}.{Patch}{PreReleaseTagWithDash}".to_string();
+            "{CalVerYear}.{CalVerMonth}.{CalVerDay}.{Patch}{PreReleaseLabelWithDash}".to_string();
 
         repo.commit_at("1.0.0-pre.1", "2023-12-31T12:00:00Z");
         repo.tag("v1.0.0");

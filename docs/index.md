@@ -121,11 +121,11 @@ GitVersion_Major=0
 GitVersion_MajorMinorPatch=0.1.0
 GitVersion_Minor=1
 GitVersion_Patch=0
-GitVersion_PreReleaseLabel=pre
-GitVersion_PreReleaseLabelWithDash=-pre
+GitVersion_PreReleaseLabel=pre.1
+GitVersion_PreReleaseLabelWithDash=-pre.1
+GitVersion_PreReleaseLabelName=pre
+GitVersion_PreReleaseLabelNameWithDash=-pre
 GitVersion_PreReleaseNumber=1
-GitVersion_PreReleaseTag=pre.1
-GitVersion_PreReleaseTagWithDash=-pre.1
 GitVersion_SemVer=0.1.0-pre.1
 GitVersion_WeightedPreReleaseNumber=55001
 ```

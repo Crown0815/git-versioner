@@ -63,10 +63,10 @@ pub struct GitVersion {
     pub minor: u64,
     pub patch: u64,
     pub previous_pre_releases: Vec<String>,
-    pub pre_release_tag: String,
-    pub pre_release_tag_with_dash: String,
     pub pre_release_label: String,
     pub pre_release_label_with_dash: String,
+    pub pre_release_label_name: String,
+    pub pre_release_label_name_with_dash: String,
     pub pre_release_number: u64,
     pub weighted_pre_release_number: u64,
     pub build_metadata: String,
@@ -1019,20 +1019,20 @@ impl GitVersion {
             patch: version.patch,
             previous_pre_releases,
             major_minor_patch: format!("{}.{}.{}", version.major, version.minor, version.patch),
-            pre_release_tag: version.pre.to_string(),
-            pre_release_tag_with_dash: if version.pre.is_empty() {
+            pre_release_label: version.pre.to_string(),
+            pre_release_label_with_dash: if version.pre.is_empty() {
                 "".to_string()
             } else {
                 format!("-{}", version.pre.as_str())
             },
-            pre_release_label: version
+            pre_release_label_name: version
                 .pre
                 .as_str()
                 .split('.')
                 .next()
                 .unwrap_or("")
                 .to_string(),
-            pre_release_label_with_dash: if version.pre.is_empty() {
+            pre_release_label_name_with_dash: if version.pre.is_empty() {
                 "".to_string()
             } else {
                 format!("-{}", version.pre.as_str().split('.').next().unwrap_or(""))

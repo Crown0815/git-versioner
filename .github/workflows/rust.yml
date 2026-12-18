@@ -69,7 +69,7 @@ jobs:
 
     - name: Assert GitHub Action outputs
       run: |
-        test "${{ steps.basic.outputs.PreReleaseLabel }}" = "pre"
-        test "${{ steps.release.outputs.PreReleaseLabel }}" = ""
-        test "${{ steps.customized.outputs.PreReleaseLabel }}" = "alpha"
+        test "${{ steps.basic.outputs.PreReleaseLabelName }}" = "pre"
+        test "${{ steps.release.outputs.PreReleaseLabelName }}" = ""
+        test "${{ steps.customized.outputs.PreReleaseLabelName }}" = "alpha"
         test -n "${{ steps.v1.outputs.GitVersion_SemVer }}"
