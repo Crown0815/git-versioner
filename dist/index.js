@@ -88,6 +88,10 @@ async function resolveVersion(actionRef) {
     onCommit[0];
 
   if (!tag) {
+    // Untagged commits (e.g. uses: $/. on a PR SHA) fall back to the latest release.
+    if (/^[0-9a-f]{40}$/i.test(ref)) {
+      return '';
+    }
     throw new Error(`No release tag found on ${OWNER_REPO}@${ref}`);
   }
 

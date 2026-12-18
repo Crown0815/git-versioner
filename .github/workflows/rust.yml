@@ -35,27 +35,37 @@ jobs:
         cat $GITHUB_OUTPUT
 
   test-action:
+    name: Test action (${{ matrix.name }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: current
+            action: $/.
+          - name: v1
+            action: Crown0815/git-versioner@v1
     steps:
     - uses: actions/checkout@v7
       with:
         fetch-depth: 0
+
     - name: Run GitHub Action
       id: basic
-      uses: ./
+      uses: ${{ matrix.action }}
       with:
         main-branch: ${{ github.ref_name }}
 
     - name: Run GitHub Action (as release)
       id: release
-      uses: ./
+      uses: ${{ matrix.action }}
       with:
         as-release: 'true'
         main-branch: ${{ github.ref_name }}
 
     - name: Run GitHub Action (customized)
       id: customized
-      uses: ./
+      uses: ${{ matrix.action }}
       with:
         pre-release-tag: 'alpha'
         main-branch: ${{ github.ref_name }}
@@ -65,36 +75,3 @@ jobs:
         test "${{ steps.basic.outputs.PreReleaseLabel }}" = "pre"
         test "${{ steps.release.outputs.PreReleaseLabel }}" = ""
         test "${{ steps.customized.outputs.PreReleaseLabel }}" = "alpha"
-
-  test-action-release-refs:
-    name: Test action ref (${{ matrix.name }})
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: v1-branch
-            action_ref: v1
-          - name: latest-release
-            action_ref: ''
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Run action for ${{ matrix.name }}
-        id: versioner
-        env:
-          CI: 'true'
-          GITHUB_ACTION_REF: ${{ matrix.action_ref }}
-          GITHUB_ACTIONS: 'true'
-          GITHUB_OUTPUT: ${{ runner.temp }}/github_output
-          INPUT_MAIN-BRANCH: ${{ github.ref_name }}
-        run: node dist/index.js
-
-      - name: Assert action produced version outputs
-        run: |
-          test -s "${{ runner.temp }}/github_output"
-          grep -E '^GitVersion_SemVer=' "${{ runner.temp }}/github_output"
-          grep -E '^semVer=' "${{ runner.temp }}/github_output"
-          cat "${{ runner.temp }}/github_output"
