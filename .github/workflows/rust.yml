@@ -35,16 +35,7 @@ jobs:
         cat $GITHUB_OUTPUT
 
   test-action:
-    name: Test action (${{ matrix.name }})
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: current
-            action: $/.
-          - name: v1
-            action: Crown0815/git-versioner@v1
     steps:
     - uses: actions/checkout@v7
       with:
@@ -52,22 +43,28 @@ jobs:
 
     - name: Run GitHub Action
       id: basic
-      uses: ${{ matrix.action }}
+      uses: $/.
       with:
         main-branch: ${{ github.ref_name }}
 
     - name: Run GitHub Action (as release)
       id: release
-      uses: ${{ matrix.action }}
+      uses: $/.
       with:
         as-release: 'true'
         main-branch: ${{ github.ref_name }}
 
     - name: Run GitHub Action (customized)
       id: customized
-      uses: ${{ matrix.action }}
+      uses: $/.
       with:
         pre-release-tag: 'alpha'
+        main-branch: ${{ github.ref_name }}
+
+    - name: Run GitHub Action (@v1)
+      id: v1
+      uses: Crown0815/git-versioner@v1
+      with:
         main-branch: ${{ github.ref_name }}
 
     - name: Assert GitHub Action outputs
@@ -75,3 +72,4 @@ jobs:
         test "${{ steps.basic.outputs.PreReleaseLabel }}" = "pre"
         test "${{ steps.release.outputs.PreReleaseLabel }}" = ""
         test "${{ steps.customized.outputs.PreReleaseLabel }}" = "alpha"
+        test -n "${{ steps.v1.outputs.GitVersion_SemVer }}"
