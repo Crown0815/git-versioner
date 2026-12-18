@@ -65,3 +65,36 @@ jobs:
         test "${{ steps.basic.outputs.PreReleaseLabel }}" = "pre"
         test "${{ steps.release.outputs.PreReleaseLabel }}" = ""
         test "${{ steps.customized.outputs.PreReleaseLabel }}" = "alpha"
+
+  test-action-release-refs:
+    name: Test action ref (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: v1-branch
+            action_ref: v1
+          - name: latest-release
+            action_ref: ''
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Run action for ${{ matrix.name }}
+        id: versioner
+        env:
+          CI: 'true'
+          GITHUB_ACTION_REF: ${{ matrix.action_ref }}
+          GITHUB_ACTIONS: 'true'
+          GITHUB_OUTPUT: ${{ runner.temp }}/github_output
+          INPUT_MAIN-BRANCH: ${{ github.ref_name }}
+        run: node dist/index.js
+
+      - name: Assert action produced version outputs
+        run: |
+          test -s "${{ runner.temp }}/github_output"
+          grep -E '^GitVersion_SemVer=' "${{ runner.temp }}/github_output"
+          grep -E '^semVer=' "${{ runner.temp }}/github_output"
+          cat "${{ runner.temp }}/github_output"
