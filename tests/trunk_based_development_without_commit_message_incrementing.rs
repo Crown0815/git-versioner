@@ -573,6 +573,30 @@ fn test_weighted_prerelease_number_for_feature_branch_adds_30000(repo: TestRepo)
 }
 
 #[rstest]
+fn test_rolling_sem_ver_on_main_branch_omits_pre_release_number(repo: TestRepo) {
+    repo.commit_and_assert("0.1.0-pre.1")
+        .rolling_sem_ver("0.1.0-pre");
+}
+
+#[rstest]
+fn test_rolling_sem_ver_on_feature_branch_omits_pre_release_number(repo: TestRepo) {
+    repo.commit_and_assert("0.1.0-pre.1");
+    repo.branch("feature/my-feature");
+
+    repo.commit_and_assert("0.1.0-my-feature.1")
+        .rolling_sem_ver("0.1.0-my-feature");
+}
+
+#[rstest]
+fn test_rolling_sem_ver_on_release_tag_equals_major_minor_patch(repo: TestRepo) {
+    repo.commit_and_assert("0.1.0-pre.1");
+    repo.tag("v0.1.0");
+    repo.checkout("tags/v0.1.0");
+
+    repo.assert().full_sem_ver("0.1.0").rolling_sem_ver("0.1.0");
+}
+
+#[rstest]
 fn test_assembly_sem_ver_is_major_minor_patch_dot_zero(repo: TestRepo) {
     repo.commit_and_assert("0.1.0-pre.1")
         .assembly_sem_ver("0.1.0.0");

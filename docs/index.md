@@ -126,6 +126,7 @@ GitVersion_PreReleaseLabelWithDash=-pre.1
 GitVersion_PreReleaseLabelName=pre
 GitVersion_PreReleaseLabelNameWithDash=-pre
 GitVersion_PreReleaseNumber=1
+GitVersion_RollingSemVer=0.1.0-pre
 GitVersion_SemVer=0.1.0-pre.1
 GitVersion_WeightedPreReleaseNumber=55001
 ```

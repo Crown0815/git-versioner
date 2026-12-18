@@ -73,6 +73,7 @@ pub struct GitVersion {
     pub full_build_meta_data: String,
     pub major_minor_patch: String,
     pub sem_ver: String,
+    pub rolling_sem_ver: String,
     pub assembly_sem_ver: String,
     pub assembly_sem_file_ver: String,
     pub informational_version: String,
@@ -1013,34 +1014,40 @@ impl GitVersion {
         } else {
             major_minor_patch_source.to_string()
         };
+        let major_minor_patch = format!("{}.{}.{}", version.major, version.minor, version.patch);
+        let pre_release_label_name = version
+            .pre
+            .as_str()
+            .split('.')
+            .next()
+            .unwrap_or("")
+            .to_string();
+        let pre_release_label_name_with_dash = if version.pre.is_empty() {
+            "".to_string()
+        } else {
+            format!("-{pre_release_label_name}")
+        };
+        let rolling_sem_ver = format!("{major_minor_patch}{pre_release_label_name_with_dash}");
+
         let mut result = Self {
             major: version.major,
             minor: version.minor,
             patch: version.patch,
             previous_pre_releases,
-            major_minor_patch: format!("{}.{}.{}", version.major, version.minor, version.patch),
+            major_minor_patch,
             pre_release_label: version.pre.to_string(),
             pre_release_label_with_dash: if version.pre.is_empty() {
                 "".to_string()
             } else {
                 format!("-{}", version.pre.as_str())
             },
-            pre_release_label_name: version
-                .pre
-                .as_str()
-                .split('.')
-                .next()
-                .unwrap_or("")
-                .to_string(),
-            pre_release_label_name_with_dash: if version.pre.is_empty() {
-                "".to_string()
-            } else {
-                format!("-{}", version.pre.as_str().split('.').next().unwrap_or(""))
-            },
+            pre_release_label_name,
+            pre_release_label_name_with_dash,
             pre_release_number,
             weighted_pre_release_number,
             build_metadata: version.build.to_string(),
             sem_ver: version.to_string(),
+            rolling_sem_ver,
             assembly_sem_ver: format!("{}.{}.{}.0", version.major, version.minor, version.patch),
             assembly_sem_file_ver: format!(
                 "{}.{}.{}.{}",

@@ -22,6 +22,7 @@ exit_code: 0
   "FullBuildMetaData": "",
   "MajorMinorPatch": "0.1.0",
   "SemVer": "0.1.0-pre.2",
+  "RollingSemVer": "0.1.0-pre",
   "AssemblySemVer": "0.1.0.0",
   "AssemblySemFileVer": "0.1.0.55002",
   "InformationalVersion": "0.1.0-pre.2",

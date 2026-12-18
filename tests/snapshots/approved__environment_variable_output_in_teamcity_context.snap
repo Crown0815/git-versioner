@@ -58,6 +58,8 @@ expression: teamcity_output
 ##teamcity[setParameter name='system.GitVersion.PreReleaseNumber' value='1']
 ##teamcity[setParameter name='GitVersion.PreviousPreReleases' value='[]']
 ##teamcity[setParameter name='system.GitVersion.PreviousPreReleases' value='[]']
+##teamcity[setParameter name='GitVersion.RollingSemVer' value='0.1.0-pre']
+##teamcity[setParameter name='system.GitVersion.RollingSemVer' value='0.1.0-pre']
 ##teamcity[setParameter name='GitVersion.SemVer' value='0.1.0-pre.1']
 ##teamcity[setParameter name='system.GitVersion.SemVer' value='0.1.0-pre.1']
 ##teamcity[setParameter name='GitVersion.Sha' value='########################################']

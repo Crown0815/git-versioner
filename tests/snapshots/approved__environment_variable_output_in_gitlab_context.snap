@@ -30,6 +30,7 @@ GitVersion_PreReleaseLabelNameWithDash=-pre
 GitVersion_PreReleaseLabelWithDash=-pre.1
 GitVersion_PreReleaseNumber=1
 GitVersion_PreviousPreReleases=[]
+GitVersion_RollingSemVer=0.1.0-pre
 GitVersion_SemVer=0.1.0-pre.1
 GitVersion_Sha=########################################
 GitVersion_ShortSha=#######
