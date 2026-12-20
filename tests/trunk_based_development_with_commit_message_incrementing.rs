@@ -101,3 +101,14 @@ fn test_on_main_branch_with_major_version_greater_than_zero_when_encountering_co
     repo.commit("fix: foo\n\nBody\n\nBREAKING CHANGE: bar");
     repo.commit_and_assert("2.0.0-pre.2");
 }
+
+#[rstest]
+fn test_on_main_branch_once_major_version_is_bumped_subsequent_features_do_not_bump_version(
+    repo: TestRepo,
+) {
+    repo.commit_and_assert("0.1.0-pre.1");
+    repo.tag_and_assert("v", "1.0.0");
+    repo.commit("feat!: foo");
+    repo.commit("feat: bar");
+    repo.assert().full_sem_ver("2.0.0-pre.2");
+}
