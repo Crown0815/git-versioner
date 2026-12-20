@@ -876,15 +876,16 @@ impl GitVersioner {
             if oid == to {
                 break; // Stop counting when the specific commit is reached
             }
-            if let CommitBump::Patch = commit_bump
-                && let Ok(commit) = self.repo.find_commit(oid)
+            if let Ok(commit) = self.repo.find_commit(oid)
                 && let Ok(message) = commit.message()
                 && let Ok(conventional_commit) = parse(message.trim())
             {
                 if conventional_commit.is_breaking_change {
                     return Ok(CommitBump::Major);
                 }
-                if let CommitType::Feature = conventional_commit.commit_type {
+                if let CommitBump::Patch = commit_bump
+                    && let CommitType::Feature = conventional_commit.commit_type
+                {
                     commit_bump = CommitBump::Minor;
                 }
             }
