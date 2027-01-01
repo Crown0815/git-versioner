@@ -25,79 +25,6 @@ function isTrue(value) {
   return value.toLowerCase() === 'true';
 }
 
-function normalizeActionRef(ref) {
-  if (!ref) return '';
-  return ref.replace(/^refs\/tags\//, '').replace(/^refs\/heads\//, '');
-}
-
-function httpsJson(url) {
-  return new Promise((resolve, reject) => {
-    const request = https.get(
-      url,
-      {
-        headers: {
-          'User-Agent': 'git-versioner-action',
-          Accept: 'application/vnd.github+json',
-        },
-      },
-      (response) => {
-        const status = response.statusCode || 0;
-        let body = '';
-        response.setEncoding('utf8');
-        response.on('data', (chunk) => {
-          body += chunk;
-        });
-        response.on('end', () => {
-          if (status < 200 || status >= 300) {
-            reject(new Error(`GitHub API request failed: HTTP ${status}`));
-            return;
-          }
-
-          try {
-            resolve(JSON.parse(body));
-          } catch (error) {
-            reject(error);
-          }
-        });
-      }
-    );
-
-    request.on('error', reject);
-  });
-}
-
-// Map uses:@ref to the release tag on that commit.
-// Moving major branches (e.g. v1) therefore download the vX.Y.Z tag on the branch tip.
-async function resolveVersion(actionRef) {
-  const ref = normalizeActionRef(actionRef);
-  if (!ref) {
-    return '';
-  }
-
-  const api = `https://api.github.com/repos/${OWNER_REPO}`;
-  const commit = await httpsJson(`${api}/commits/${encodeURIComponent(ref)}`);
-  const sha = commit.sha;
-  if (!sha) {
-    throw new Error(`Could not resolve commit for ${OWNER_REPO}@${ref}`);
-  }
-
-  const tags = await httpsJson(`${api}/tags?per_page=100`);
-  const onCommit = tags.filter((tag) => tag.commit && tag.commit.sha === sha);
-  const tag =
-    onCommit.find((candidate) => /^v\d+\.\d+\.\d+$/.test(candidate.name)) ||
-    onCommit[0];
-
-  if (!tag) {
-    // Untagged commits (e.g. uses: $/. on a PR SHA) fall back to the latest release.
-    if (/^[0-9a-f]{40}$/i.test(ref)) {
-      return '';
-    }
-    throw new Error(`No release tag found on ${OWNER_REPO}@${ref}`);
-  }
-
-  return tag.name;
-}
-
 function targetTriple() {
   const platform = process.platform;
   const arch = process.arch;
@@ -235,28 +162,27 @@ function run(binary, args) {
 }
 
 async function main() {
-  const actionRef = normalizeActionRef(process.env.GITHUB_ACTION_REF || '');
-  const version = await resolveVersion(actionRef);
-  const target = targetTriple();
-  const executableSuffix = process.platform === 'win32' ? '.exe' : '';
-  const assetName = `${CLI_NAME}-${target}${executableSuffix}`;
-  const url = releaseDownloadUrl(OWNER_REPO, version, assetName);
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), `${CLI_NAME}-`));
-  const binary = path.join(tempDir, `${CLI_NAME}${executableSuffix}`);
-
-  if (version) {
-    if (actionRef && actionRef !== version) {
-      info(`Resolved ${OWNER_REPO}@${actionRef} to release ${version}`);
-    }
-    info(`Downloading ${assetName} from ${OWNER_REPO}@${version}`);
+  let binary = getInput('binary');
+  if (binary) {
+    binary = path.resolve(binary);
   } else {
-    info(`Downloading ${assetName} from the latest ${OWNER_REPO} release`);
-  }
+    const version = (getInput('version') || 'latest').replace(/^v/, '');
+    const tag = version === 'latest' ? '' : `v${version}`;
+    const target = targetTriple();
+    const executableSuffix = process.platform === 'win32' ? '.exe' : '';
+    const assetName = `${CLI_NAME}-${target}${executableSuffix}`;
+    const url = releaseDownloadUrl(OWNER_REPO, tag, assetName);
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), `${CLI_NAME}-`));
+    binary = path.join(tempDir, `${CLI_NAME}${executableSuffix}`);
 
-  await download(url, binary);
+    info(`Downloading ${url}`);
 
-  if (process.platform !== 'win32') {
-    fs.chmodSync(binary, 0o755);
+    await download(url, binary);
+
+    if (process.platform !== 'win32') {
+      fs.chmodSync(binary, 0o755);
+    }
+
   }
 
   const args = buildArgs();

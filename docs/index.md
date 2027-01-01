@@ -57,6 +57,9 @@ git-versioner
 
 :::
 
+- `version`: Version of git-versioner to download, with or without a leading `v` (`latest` by default; `@v1` pins the latest stable v1 release).
+- `binary`: Path to a local git-versioner executable to use instead of downloading one.
+
 ::: warning Fetch full history
 Git Versioner needs tags and branch history. In GitHub Actions, set `fetch-depth: 0` on `actions/checkout`.
 :::
