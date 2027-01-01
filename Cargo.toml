@@ -11,7 +11,7 @@ keywords = ["git", "versioning", "semver", "conventional-commits"]
 categories = ["development-tools", "command-line-utilities"]
 
 [dependencies]
-git2 = { version = "0.21.0", default-features = false, features = ["vendored-libgit2"] }
+git2 = { version = "0.22.0", default-features = false, features = ["vendored-libgit2"] }
 semver = "1.0.20"
 clap = { version = "4.4.11", features = ["derive"] }
 regex = "1.10.2"
