@@ -41,16 +41,21 @@ jobs:
       with:
         fetch-depth: 0
 
+    - name: Build binary
+      run: cargo build
+
     - name: Run GitHub Action
       id: basic
       uses: $/.
       with:
+        binary: target/debug/git-versioner
         main-branch: ${{ github.ref_name }}
 
     - name: Run GitHub Action (as release)
       id: release
       uses: $/.
       with:
+        binary: target/debug/git-versioner
         as-release: 'true'
         main-branch: ${{ github.ref_name }}
 
@@ -58,6 +63,7 @@ jobs:
       id: customized
       uses: $/.
       with:
+        binary: target/debug/git-versioner
         pre-release-tag: 'alpha'
         main-branch: ${{ github.ref_name }}
 

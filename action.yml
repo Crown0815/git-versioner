@@ -54,6 +54,13 @@ inputs:
   config:
     description: 'Path to a configuration file (TOML or YAML)'
     required: false
+  version:
+    description: 'Version of git-versioner to download, with or without a leading v'
+    required: false
+    default: 'latest'
+  binary:
+    description: 'Path to a local git-versioner executable to use instead of downloading one'
+    required: false
 runs:
   using: node24
   main: dist/index.js

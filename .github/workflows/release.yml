@@ -313,12 +313,19 @@ jobs:
             ${{ needs.determine-changelog.outputs.changelog }}
           fail_on_unmatched_files: true
 
+      - name: Checkout release commit
+        if: github.event.inputs.as-draft != 'true' && needs.determine-version.outputs.pre-release-label == ''
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+
       - name: Update v<MAJOR> branch
         if: github.event.inputs.as-draft != 'true' && needs.determine-version.outputs.pre-release-label == ''
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SEMVER: ${{ needs.determine-version.outputs.sem-ver }}
         run: |
           major="v${SEMVER%%.*}"
-          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/heads/${major}" -f sha="${GITHUB_SHA}" -F force=true \
-            || gh api -X POST "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/heads/${major}" -f sha="${GITHUB_SHA}"
+          sed -i "/^  version:/,/^    default:/ s/^    default: .*/    default: '${SEMVER}'/" action.yml
+          git add action.yml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Pin action to v${SEMVER}"
+          git push --force origin "HEAD:refs/heads/${major}"

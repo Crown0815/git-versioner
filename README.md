@@ -122,6 +122,9 @@ The snippets pin the Action to `@v1`, a moving branch for the latest stable v1.x
     as-release: true
 ```
 
+- `version`: Version of git-versioner to download, with or without a leading `v` (`latest` by default; `@v1` pins the latest stable v1 release).
+- `binary`: Path to a local git-versioner executable to use instead of downloading one.
+
 #### Example workflow
 
 ```yaml
