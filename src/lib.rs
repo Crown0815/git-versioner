@@ -264,12 +264,11 @@ impl GitVersioner {
         let tag_names = self.repo.tag_names(None)?;
         for tag_name in tag_names.iter().flatten() {
             if let Some(tag_version) = self.version_matching_in(tag_name, &|tag_version| {
-                    tag_version.major == version.major
-                        && tag_version.minor == version.minor
-                        && tag_version.patch == version.patch
-                        && !tag_version.pre.is_empty()
-                })
-            {
+                tag_version.major == version.major
+                    && tag_version.minor == version.minor
+                    && tag_version.patch == version.patch
+                    && !tag_version.pre.is_empty()
+            }) {
                 matching_tags.push((tag_version, tag_name.to_string()));
             }
         }
@@ -500,8 +499,7 @@ impl GitVersioner {
             for branch in branches {
                 let (branch, _) = branch?;
                 let name = branch.name()?.replace(&format!("{remote}/"), "");
-                if let BranchType::Release(version) = self.determine_branch_type_by_name(&name)
-                {
+                if let BranchType::Release(version) = self.determine_branch_type_by_name(&name) {
                     let commit = branch.get().peel_to_commit()?;
                     version_branches.insert(VersionSource {
                         version,
