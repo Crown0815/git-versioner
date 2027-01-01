@@ -913,7 +913,11 @@ impl GitVersioner {
             .cloned()
             .collect::<Vec<_>>();
 
-        matching_tags.sort_by(|a, b| a.version.cmp(&b.version));
+        matching_tags.sort_by(|a, b| {
+            a.version
+                .cmp(&b.version)
+                .then_with(|| a.is_tag.cmp(&b.is_tag))
+        });
         Ok(matching_tags.last().cloned())
     }
 

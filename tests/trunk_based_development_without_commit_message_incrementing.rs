@@ -292,6 +292,22 @@ fn test_release_branches_not_matching_current_trunk_version_start_new_release_at
 }
 
 #[rstest]
+fn test_release_tag_trumps_release_branch_with_the_same_version(repo: TestRepo) {
+    repo.commit_and_assert("0.1.0-pre.1");
+    repo.tag_and_assert("v", "1.0.0");
+    repo.commit_and_assert("1.1.0-pre.1");
+    let (sha, _) = repo.tag("v1.1.0");
+    repo.branch("release/1.1.0");
+    repo.commit("fix: stabilize");
+    repo.checkout(MAIN_BRANCH);
+
+    repo.assert()
+        .full_sem_ver("1.1.0")
+        .version_source_sha(&sha)
+        .weighted_pre_release_number(60000);
+}
+
+#[rstest]
 fn test_release_branches_not_matching_current_trunk_version_increment_start_new_release_at_their_root(
     repo: TestRepo,
 ) {
