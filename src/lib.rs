@@ -227,8 +227,7 @@ impl GitVersioner {
         let mut version_tags = HashSet::new();
         let tag_names = self.repo.tag_names(None)?;
         for tag_name in tag_names.iter().flatten() {
-            if let Some(tag_name) = tag_name
-                && let Some(version) = self.version_matching_in(tag_name, condition)
+            if let Some(version) = self.version_matching_in(tag_name, condition)
                 && let Some(commit_id) = self.tag_id_for(tag_name)
             {
                 version_tags.insert(VersionSource {
@@ -264,8 +263,7 @@ impl GitVersioner {
         let mut matching_tags = Vec::new();
         let tag_names = self.repo.tag_names(None)?;
         for tag_name in tag_names.iter().flatten() {
-            if let Some(tag_name) = tag_name
-                && let Some(tag_version) = self.version_matching_in(tag_name, &|tag_version| {
+            if let Some(tag_version) = self.version_matching_in(tag_name, &|tag_version| {
                     tag_version.major == version.major
                         && tag_version.minor == version.minor
                         && tag_version.patch == version.patch
@@ -325,8 +323,7 @@ impl GitVersioner {
         let tag_names = self.repo.tag_names(None)?;
 
         for tag_name in tag_names.iter().flatten() {
-            if let Some(tag_name) = tag_name
-                && let Some(tag_version) = self.version_matching_in(tag_name, &IS_STABLE_VERSION)
+            if let Some(tag_version) = self.version_matching_in(tag_name, &IS_STABLE_VERSION)
                 && let Some(commit_id) = self.tag_id_for(tag_name)
                 && let Ok(commit) = self.repo.find_commit(commit_id)
                 && Self::commit_year_for(&commit) == year
@@ -380,8 +377,7 @@ impl GitVersioner {
         let tag_names = self.repo.tag_names(None)?;
 
         for tag_name in tag_names.iter().flatten() {
-            if let Some(tag_name) = tag_name
-                && let Some(tag_version) = self.version_matching_in(tag_name, &IS_STABLE_VERSION)
+            if let Some(tag_version) = self.version_matching_in(tag_name, &IS_STABLE_VERSION)
                 && tag_version.major == version.major
                 && tag_version.minor == version.minor
                 && tag_version.patch == 0
@@ -404,8 +400,7 @@ impl GitVersioner {
         let mut line_releases = Vec::new();
 
         for tag_name in tag_names.iter().flatten() {
-            if let Some(tag_name) = tag_name
-                && let Some(tag_version) = self.version_matching_in(tag_name, &IS_STABLE_VERSION)
+            if let Some(tag_version) = self.version_matching_in(tag_name, &IS_STABLE_VERSION)
                 && tag_version.major == major
                 && tag_version.minor == minor
                 && let Some(commit_id) = self.tag_id_for(tag_name)
@@ -424,8 +419,7 @@ impl GitVersioner {
 
         let mut earlier_releases_in_line_year = HashSet::new();
         for tag_name in tag_names.iter().flatten() {
-            if let Some(tag_name) = tag_name
-                && let Some(tag_version) = self.version_matching_in(tag_name, &IS_STABLE_VERSION)
+            if let Some(tag_version) = self.version_matching_in(tag_name, &IS_STABLE_VERSION)
                 && (tag_version.major, tag_version.minor) < (major, minor)
                 && let Some(commit_id) = self.tag_id_for(tag_name)
                 && let Ok(commit) = self.repo.find_commit(commit_id)
@@ -483,7 +477,7 @@ impl GitVersioner {
         let branches = self.repo.branches(Some(git2::BranchType::Local))?;
         for branch in branches {
             let (branch, _) = branch?;
-            if let Some(name) = branch.name()?
+            if let name = branch.name()?
                 && let BranchType::Release(version) = self.determine_branch_type_by_name(name)
             {
                 let commit = branch.get().peel_to_commit()?;
@@ -501,21 +495,19 @@ impl GitVersioner {
     fn remote_version_branches(&self) -> Result<HashSet<VersionSource>> {
         let mut version_branches = HashSet::new();
 
-        for remote in self.repo.remotes()?.iter().flatten().flatten() {
+        for remote in self.repo.remotes()?.iter().flatten() {
             let branches = self.repo.branches(Some(git2::BranchType::Remote))?;
             for branch in branches {
                 let (branch, _) = branch?;
-                if let Some(name) = branch.name()? {
-                    let name = name.replace(&format!("{remote}/"), "");
-                    if let BranchType::Release(version) = self.determine_branch_type_by_name(&name)
-                    {
-                        let commit = branch.get().peel_to_commit()?;
-                        version_branches.insert(VersionSource {
-                            version,
-                            commit_id: commit.id(),
-                            is_tag: false,
-                        });
-                    }
+                let name = branch.name()?.replace(&format!("{remote}/"), "");
+                if let BranchType::Release(version) = self.determine_branch_type_by_name(&name)
+                {
+                    let commit = branch.get().peel_to_commit()?;
+                    version_branches.insert(VersionSource {
+                        version,
+                        commit_id: commit.id(),
+                        is_tag: false,
+                    });
                 }
             }
         }
@@ -821,31 +813,29 @@ impl GitVersioner {
         let branches = self.repo.branches(None)?;
         for branch in branches {
             let (branch, branch_type) = branch?;
-            let cleaned_name = match branch_type {
+            let name = match branch_type {
                 git2::BranchType::Local => branch.name()?,
                 git2::BranchType::Remote => {
-                    let branch_name = branch.name()?.unwrap();
+                    let branch_name = branch.name()?;
                     match branch_name.split_once('/') {
                         None => return Err(anyhow!("Unexpected remote branch: {}", branch_name)),
-                        Some((_, name)) => Some(name),
+                        Some((_, name)) => name,
                     }
                 }
             };
-            if let Some(name) = cleaned_name {
-                let branch_type = self.determine_branch_type_by_name(name);
-                if let BranchType::Other(_) = branch_type {
-                    continue;
-                }
-
-                let branch_id = branch.get().peel_to_commit()?.id();
-                let merge_base = self.merge_base(count_reference, branch_id)?;
-                let distance = self.count_commits_between(count_reference, merge_base)?;
-
-                found_branches.push(FoundBranch {
-                    branch_type,
-                    distance,
-                });
+            let branch_type = self.determine_branch_type_by_name(name);
+            if let BranchType::Other(_) = branch_type {
+                continue;
             }
+
+            let branch_id = branch.get().peel_to_commit()?.id();
+            let merge_base = self.merge_base(count_reference, branch_id)?;
+            let distance = self.count_commits_between(count_reference, merge_base)?;
+
+            found_branches.push(FoundBranch {
+                branch_type,
+                distance,
+            });
         }
         Ok(found_branches)
     }
