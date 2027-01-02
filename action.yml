@@ -57,7 +57,7 @@ inputs:
   version:
     description: 'Version of git-versioner to download, with or without a leading v'
     required: false
-    default: 'latest'
+    default: '2.0.0'
   binary:
     description: 'Path to a local git-versioner executable to use instead of downloading one'
     required: false
