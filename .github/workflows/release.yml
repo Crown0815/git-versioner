@@ -3,11 +3,11 @@ name: Release Binaries
 on:
   workflow_dispatch:
     inputs:
-      as-pre-release:
+      as-release:
         description: 'Release as a pre-release'
         required: false
         type: boolean
-        default: false
+        default: true
       as-draft:
         description: 'Release as a draft'
         required: false
@@ -40,7 +40,7 @@ jobs:
         uses: $/.
         with:
           binary: target/release/git-versioner
-          as-release: ${{ github.event.inputs.as-pre-release }}
+          as-release: ${{ github.event.inputs.as-release }}
 
   determine-changelog:
     name: Determine Changelog
