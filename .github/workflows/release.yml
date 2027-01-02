@@ -32,14 +32,15 @@ jobs:
           fetch-depth: 0
           lfs: false
 
-      - name: Install git-versioner
-        run: |
-          curl -L -o git-versioner https://github.com/Crown0815/git-versioner/releases/download/v0.15.0/git-versioner-x86_64-unknown-linux-gnu
-          chmod +x git-versioner
+      - name: Build binary
+        run: cargo build --release
 
       - name: Determine Version
         id: determine-version
-        run: ./git-versioner ${{ github.event.inputs.as-pre-release && '' || '--as-release' }}
+        uses: $/.
+        with:
+          binary: target/release/git-versioner
+          as-release: ${{ github.event.inputs.as-pre-release }}
 
   determine-changelog:
     name: Determine Changelog
