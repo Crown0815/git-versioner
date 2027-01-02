@@ -51,20 +51,20 @@ jobs:
         binary: target/debug/git-versioner
         main-branch: ${{ github.ref_name }}
 
+    - name: Run GitHub Action (alpha)
+      id: alpha
+      uses: $/.
+      with:
+        binary: target/debug/git-versioner
+        pre-release-tag: 'alpha'
+        main-branch: ${{ github.ref_name }}
+
     - name: Run GitHub Action (as release)
       id: release
       uses: $/.
       with:
         binary: target/debug/git-versioner
         as-release: 'true'
-        main-branch: ${{ github.ref_name }}
-
-    - name: Run GitHub Action (customized)
-      id: customized
-      uses: $/.
-      with:
-        binary: target/debug/git-versioner
-        pre-release-tag: 'alpha'
         main-branch: ${{ github.ref_name }}
 
     - name: Run GitHub Action (@v1)
@@ -76,6 +76,6 @@ jobs:
     - name: Assert GitHub Action outputs
       run: |
         test "${{ steps.basic.outputs.PreReleaseLabelName }}" = "pre"
+        test "${{ steps.alpha.outputs.PreReleaseLabelName }}" = "alpha"
         test "${{ steps.release.outputs.PreReleaseLabelName }}" = ""
-        test "${{ steps.customized.outputs.PreReleaseLabelName }}" = "alpha"
         test -n "${{ steps.v1.outputs.GitVersion_SemVer }}"
